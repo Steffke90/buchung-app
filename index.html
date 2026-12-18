@@ -133,7 +133,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.0";
+const VERSION = "1.1";
+const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
 const $ = (id) => document.getElementById(id);
@@ -272,13 +273,13 @@ async function send(){
     const name="Eingabe_"+stamp()+"_"+Math.random().toString(16).slice(2,6)+".txt";
     const file=new File([JSON.stringify(env)],name,{type:"text/plain"});
     let sent=false;
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
+    if(MOBIL&&navigator.canShare&&navigator.canShare({files:[file]})){   // am PC kein Teilen-Fenster (kann keinen OneDrive-Ordner wählen): Datei nach Downloads
       try{await navigator.share({files:[file],title:"Buchungseingaben"});sent=true}
       catch(e){if(e&&e.name==="AbortError"){btn.disabled=false;return}}
     }
     if(!sent){
       const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
-      await modal("Datei gespeichert","Das Teilen-Menü ist hier nicht verfügbar. Die Datei <b>"+esc(name)+"</b> liegt im Ordner <b>Downloads</b>. Lade sie von dort in den OneDrive-Ordner <b>Handy-Eingaben</b> hoch.",[["Weiter","ok"]]);
+      await modal("Datei gespeichert","Hier gibt es kein Teilen-Menü (z. B. am PC). Die Datei <b>"+esc(name)+"</b> liegt im Ordner <b>Downloads</b>. Lade sie von dort in den OneDrive-Ordner <b>Handy-Eingaben</b> hoch.",[["Weiter","ok"]]);
     }
     const r=await modal("In OneDrive gespeichert?","Wurde die Datei im Ordner <b>Handy-Eingaben</b> in OneDrive abgelegt? Dann werden die gesendeten Einträge vom Handy gelöscht.",
       [["Ja, vom Handy löschen","y","gold"],["Nein, behalten","n","ghost"]]);
