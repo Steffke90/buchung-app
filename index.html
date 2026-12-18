@@ -24,6 +24,8 @@ main{padding:14px 14px 120px;max-width:560px;margin:0 auto}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--txt)}
 textarea{min-height:70px;resize:vertical}
+input[type=date]{display:block;min-width:0;max-width:100%;height:50px;-webkit-appearance:none;appearance:none;text-align:left}   /* iPhone: Datumsfelder sonst zu breit und höher als die anderen */
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row .narrow{flex:0 0 96px}
 .tiles{display:flex;gap:10px}
@@ -100,7 +102,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
     <input id="str" autocomplete="off" autocapitalize="words">
     <div class="row">
       <div class="narrow"><label for="plz">PLZ</label><input id="plz" inputmode="numeric" autocomplete="off"></div>
-      <div><label for="ort">Ort (mit Land, wenn nicht Deutschland)</label><input id="ort" autocomplete="off" autocapitalize="words"></div>
+      <div><label for="ort">Ort</label><input id="ort" autocomplete="off" autocapitalize="words" placeholder="mit Land, wenn nicht Deutschland"></div>
     </div>
 
     <div class="row">
@@ -133,7 +135,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.1";
+const VERSION = "1.2";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
