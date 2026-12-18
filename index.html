@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F4E5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Buchung eintragen</title>
+<style>
+:root{--teal:#1F4E5E;--cream:#F6F1E6;--card:#fff;--gold:#B8893A;--red:#B3412F;--ok:#2E7D4F;--line:#D9D2C0;--txt:#22303A;--mute:#6B7780}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--txt);font:17px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--teal);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;font-weight:600}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:6px 10px}
+main{padding:14px 14px 120px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--teal);text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--txt)}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row .narrow{flex:0 0 96px}
+.tiles{display:flex;gap:10px}
+.tile{flex:1;border:2px solid var(--line);border-radius:12px;padding:16px 8px;text-align:center;font-weight:600;background:#fff;color:var(--txt);font-size:17px}
+.tile.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);border-radius:999px;padding:9px 18px;background:#fff;font-size:16px;color:var(--txt)}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:26px;color:var(--teal)}
+.stepper input{text-align:center;font-weight:600;width:80px;flex:0 0 80px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:600;background:var(--teal);color:#fff}
+.btn.gold{background:var(--gold)}.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.item b{font-size:18px}.item small{color:var(--mute);display:block;margin-top:2px}
+.item .acts{display:flex;gap:8px;margin-top:10px}.item .acts button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px}
+.item .acts .del{color:var(--red);border-color:#E6B9B0}
+.err{color:var(--red);font-size:15px;margin:8px 0 0;min-height:1em}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--cream);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar .btn{max-width:532px;margin:0 auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.show{display:flex}.modal .box{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%}
+.modal h3{margin:0 0 8px;color:var(--teal)}.modal .btns{display:grid;gap:10px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.show{opacity:.95}
+.check{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:16px;color:var(--txt)}.check input{width:24px;height:24px;flex:0 0 24px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="title">Buchung eintragen</h1><button id="btnMenu" class="hidden" aria-label="Menü">⚙︎</button></header>
+<main>
+
+<!-- Einrichtung / Entsperren -->
+<section id="viewLock" class="hidden">
+  <div class="card">
+    <h2 id="lockTitle">Einrichten</h2>
+    <p id="lockText" class="hint" style="margin-top:0"></p>
+    <label for="pw1">Handy-Passwort</label>
+    <input id="pw1" type="password" autocomplete="off" autocapitalize="off">
+    <div id="pw2wrap"><label for="pw2">Passwort wiederholen</label><input id="pw2" type="password" autocomplete="off" autocapitalize="off"></div>
+    <label class="check"><input id="showpw" type="checkbox"> Passwort anzeigen</label>
+    <label class="check"><input id="rememberpw" type="checkbox"> Auf diesem Handy merken (bequemer, weniger sicher)</label>
+    <p id="lockErr" class="err"></p>
+    <button id="btnLock" class="btn" style="margin-top:6px">Weiter</button>
+  </div>
+</section>
+
+<!-- Hauptansicht -->
+<section id="viewMain" class="hidden">
+  <div class="card">
+    <h2 id="formTitle">Neue Buchung</h2>
+    <label>Wohnung</label>
+    <div class="tiles"><button type="button" class="tile" data-w="Christal 1">Christal 1</button><button type="button" class="tile" data-w="Christal 2">Christal 2</button></div>
+
+    <div class="row">
+      <div><label for="an">Anreise</label><input id="an" type="date"></div>
+      <div><label for="ab">Abreise</label><input id="ab" type="date"></div>
+    </div>
+
+    <label>Personen</label>
+    <div class="stepper"><button type="button" id="pMinus">−</button><input id="pers" type="number" inputmode="numeric" min="1" max="30" value="2"><button type="button" id="pPlus">+</button><span id="naechte" class="hint" style="margin:0"></span></div>
+
+    <label>Anrede</label>
+    <div class="chips" id="anrede"><button type="button" class="chip" data-a="Frau">Frau</button><button type="button" class="chip" data-a="Herr">Herr</button><button type="button" class="chip" data-a="">ohne</button></div>
+    <div class="row">
+      <div><label for="vn">Vorname</label><input id="vn" autocomplete="off" autocapitalize="words"></div>
+      <div><label for="nn">Nachname</label><input id="nn" autocomplete="off" autocapitalize="words"></div>
+    </div>
+
+    <label for="str">Straße und Hausnummer</label>
+    <input id="str" autocomplete="off" autocapitalize="words">
+    <div class="row">
+      <div class="narrow"><label for="plz">PLZ</label><input id="plz" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="ort">Ort (mit Land, wenn nicht Deutschland)</label><input id="ort" autocomplete="off" autocapitalize="words"></div>
+    </div>
+
+    <div class="row">
+      <div><label for="tel">Telefon</label><input id="tel" type="tel" autocomplete="off"></div>
+      <div><label for="mail">E-Mail</label><input id="mail" type="email" autocomplete="off" autocapitalize="off"></div>
+    </div>
+
+    <label for="note">Notiz</label>
+    <textarea id="note"></textarea>
+    <p id="formErr" class="err"></p>
+    <div class="row" style="margin-top:6px">
+      <button id="btnCancelEdit" class="btn ghost hidden" type="button">Abbrechen</button>
+      <button id="btnSave" class="btn gold" type="button">Speichern</button>
+    </div>
+    <p class="hint">Gespeichert wird nur auf diesem Handy, bis du sendest.</p>
+  </div>
+
+  <div class="card" id="listCard">
+    <h2>Noch nicht gesendet <span id="count"></span></h2>
+    <div id="list"></div>
+    <p id="emptyHint" class="hint">Noch nichts gespeichert.</p>
+  </div>
+</section>
+</main>
+
+<div class="bar hidden" id="bar"><button id="btnSend" class="btn" disabled>An OneDrive senden</button></div>
+
+<div class="modal" id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mText"></div><div class="btns" id="mBtns"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const VERSION = "1.0";
+const ITER = 200000;
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Kryptografie (AES-256-GCM, Schlüssel aus Passwort per PBKDF2-SHA256) ---------- */
+function b64(buf){const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function deriveKey(pw,salt,iter){
+  const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter||ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encWithKey(key,obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(obj)));
+  return {iv:b64(iv),ct:b64(ct)};
+}
+async function decWithKey(key,box){
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(box.iv)},key,unb64(box.ct));
+  return JSON.parse(dec.decode(pt));
+}
+/* Datei fürs Tool: eigene Salt je Datei */
+async function makeEnvelope(obj,pw){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const key=await deriveKey(pw,salt,ITER);
+  const box=await encWithKey(key,obj);
+  return {v:1,app:"fewo-handy",kdf:"PBKDF2-SHA256",iter:ITER,salt:b64(salt),iv:box.iv,ct:box.ct};
+}
+
+/* ---------- Lokaler Speicher (verschlüsselt) ---------- */
+const LS={cfg:"fe_cfg",data:"fe_data",pw:"fe_pw"};
+let sessionPw=null, sessionKey=null, entries=[], editId=null;
+const getCfg=()=>{try{return JSON.parse(localStorage.getItem(LS.cfg))}catch(e){return null}};
+async function saveEntries(){const box=await encWithKey(sessionKey,{e:entries});localStorage.setItem(LS.data,JSON.stringify(box))}
+async function loadEntries(){
+  const raw=localStorage.getItem(LS.data); if(!raw){entries=[];return}
+  try{entries=(await decWithKey(sessionKey,JSON.parse(raw))).e||[]}catch(e){entries=[]}
+}
+async function setupPassword(pw,remember){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const key=await deriveKey(pw,salt);
+  const check=await encWithKey(key,{ok:"fewo"});
+  localStorage.setItem(LS.cfg,JSON.stringify({salt:b64(salt),check}));
+  sessionPw=pw;sessionKey=key;
+  if(remember)localStorage.setItem(LS.pw,pw);else localStorage.removeItem(LS.pw);
+}
+async function unlock(pw){
+  const cfg=getCfg(); const key=await deriveKey(pw,unb64(cfg.salt));
+  try{const r=await decWithKey(key,cfg.check); if(r.ok!=="fewo")return false}catch(e){return false}
+  sessionPw=pw;sessionKey=key;await loadEntries();return true;
+}
+
+/* ---------- Oberfläche ---------- */
+function show(view){["viewLock","viewMain"].forEach(v=>$(v).classList.toggle("hidden",v!==view));
+  const main=view==="viewMain";$("bar").classList.toggle("hidden",!main);$("btnMenu").classList.toggle("hidden",!main);$("title").textContent=main?"Buchung eintragen":"Handy-Eingabe"}
+function toast(t){const x=$("toast");x.textContent=t;x.classList.add("show");setTimeout(()=>x.classList.remove("show"),2200)}
+function modal(title,html,buttons){
+  return new Promise(res=>{$("mTitle").textContent=title;$("mText").innerHTML=html;const b=$("mBtns");b.innerHTML="";
+    buttons.forEach(([label,val,cls])=>{const x=document.createElement("button");x.className="btn "+(cls||"");x.textContent=label;x.onclick=()=>{$("modal").classList.remove("show");res(val)};b.appendChild(x)});
+    $("modal").classList.add("show")});
+}
+const esc=(s)=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=(iso)=>iso?iso.split("-").reverse().join("."):"";
+
+let wohnung="",anrede="";
+document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{wohnung=t.dataset.w;markTiles()});
+document.querySelectorAll("#anrede .chip").forEach(c=>c.onclick=()=>{anrede=c.dataset.a;markChips()});
+function markTiles(){document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.w===wohnung))}
+function markChips(){document.querySelectorAll("#anrede .chip").forEach(c=>c.classList.toggle("on",c.dataset.a===anrede&&(anrede!==""||c.dataset.a==="")))}
+$("pMinus").onclick=()=>{$("pers").value=Math.max(1,(+$("pers").value||1)-1)};
+$("pPlus").onclick=()=>{$("pers").value=Math.min(30,(+$("pers").value||0)+1)};
+function nights(){const a=$("an").value,b=$("ab").value;if(a&&b){const n=Math.round((new Date(b)-new Date(a))/864e5);$("naechte").textContent=n>0?n+" Nächte":""}else $("naechte").textContent=""}
+$("an").onchange=()=>{ if($("an").value&&(!$("ab").value||$("ab").value<=$("an").value)){const d=new Date($("an").value);d.setDate(d.getDate()+7);$("ab").value=d.toISOString().slice(0,10)} nights()};
+$("ab").onchange=nights;
+
+function clearForm(){wohnung="";anrede="";editId=null;["an","ab","vn","nn","str","plz","ort","tel","mail","note"].forEach(i=>$(i).value="");$("pers").value=2;
+  markTiles();markChips();nights();$("formErr").textContent="";$("formTitle").textContent="Neue Buchung";$("btnSave").textContent="Speichern";$("btnCancelEdit").classList.add("hidden")}
+function formData(){return {wohnung,anrede,an:$("an").value,ab:$("ab").value,personen:+$("pers").value||0,vorname:$("vn").value.trim(),nachname:$("nn").value.trim(),
+  strasse:$("str").value.trim(),plz:$("plz").value.trim(),ort:$("ort").value.trim(),tel:$("tel").value.trim(),email:$("mail").value.trim(),notiz:$("note").value.trim()}}
+function validate(d){
+  if(!d.wohnung)return "Bitte eine Wohnung wählen.";
+  if(!d.an||!d.ab)return "Bitte Anreise und Abreise wählen.";
+  if(d.ab<=d.an)return "Die Abreise muss nach der Anreise liegen.";
+  if(d.personen<1||d.personen>30)return "Bitte die Personenzahl prüfen.";
+  if(!d.nachname)return "Bitte den Nachnamen eintragen.";
+  if(d.email&&!/^\S+@\S+\.\S+$/.test(d.email))return "Die E-Mail-Adresse sieht nicht richtig aus.";
+  return "";
+}
+async function onSave(){
+  const d=formData(),err=validate(d);$("formErr").textContent=err;if(err){window.scrollTo({top:0,behavior:"smooth"});return}
+  if(!d.strasse||!d.plz||!d.ort){
+    const r=await modal("Anschrift fehlt","Für das Angebot am Laptop wird die Anschrift gebraucht. Trotzdem speichern?",[["Ja, speichern","y","gold"],["Zurück","n","ghost"]]);
+    if(r!=="y")return;
+  }
+  if(editId){const i=entries.findIndex(e=>e.id===editId);if(i>=0)entries[i]={...entries[i],...d}}
+  else entries.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)),erfasst:new Date().toISOString(),...d});
+  await saveEntries();clearForm();renderList();toast("Gespeichert");window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+$("btnSave").onclick=onSave;
+$("btnCancelEdit").onclick=clearForm;
+
+function renderList(){
+  const l=$("list");l.innerHTML="";
+  entries.forEach(e=>{
+    const n=Math.round((new Date(e.ab)-new Date(e.an))/864e5);
+    const div=document.createElement("div");div.className="item";
+    div.innerHTML=`<b>${esc(e.nachname)}${e.vorname?", "+esc(e.vorname):""}</b><small>${esc(e.wohnung)} · ${fmt(e.an)} – ${fmt(e.ab)} (${n} N.) · ${e.personen} Pers.</small>`+
+      `<small>${esc([e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")||"keine Anschrift")}</small>`+
+      `<div class="acts"><button data-act="edit">Bearbeiten</button><button data-act="del" class="del">Löschen</button></div>`;
+    div.querySelector('[data-act="edit"]').onclick=()=>edit(e.id);
+    div.querySelector('[data-act="del"]').onclick=()=>del(e.id);
+    l.appendChild(div);
+  });
+  $("count").textContent=entries.length?"("+entries.length+")":"";
+  $("emptyHint").classList.toggle("hidden",entries.length>0);
+  $("btnSend").disabled=entries.length===0;
+  $("btnSend").textContent=entries.length?`${entries.length} ${entries.length===1?"Eintrag":"Einträge"} an OneDrive senden`:"An OneDrive senden";
+}
+function edit(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;editId=id;wohnung=e.wohnung;anrede=e.anrede||"";
+  $("an").value=e.an;$("ab").value=e.ab;$("pers").value=e.personen;$("vn").value=e.vorname;$("nn").value=e.nachname;$("str").value=e.strasse;$("plz").value=e.plz;$("ort").value=e.ort;
+  $("tel").value=e.tel;$("mail").value=e.email;$("note").value=e.notiz;markTiles();markChips();nights();
+  $("formTitle").textContent="Eintrag bearbeiten";$("btnSave").textContent="Änderung speichern";$("btnCancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+}
+async function del(id){
+  const r=await modal("Eintrag löschen?","Der Eintrag wird nur von diesem Handy gelöscht.",[["Löschen","y","red"],["Abbrechen","n","ghost"]]);
+  if(r!=="y")return;entries=entries.filter(e=>e.id!==id);await saveEntries();if(editId===id)clearForm();renderList();
+}
+
+/* ---------- Senden (Datei über das Teilen-Menü, z. B. an OneDrive) ---------- */
+function stamp(){const d=new Date(),p=(n)=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+async function send(){
+  if(!entries.length)return;
+  const btn=$("btnSend");btn.disabled=true;
+  try{
+    const env=await makeEnvelope({app:"fewo-handy",version:VERSION,erstellt:new Date().toISOString(),eintraege:entries},sessionPw);
+    const name="Eingabe_"+stamp()+"_"+Math.random().toString(16).slice(2,6)+".txt";
+    const file=new File([JSON.stringify(env)],name,{type:"text/plain"});
+    let sent=false;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:"Buchungseingaben"});sent=true}
+      catch(e){if(e&&e.name==="AbortError"){btn.disabled=false;return}}
+    }
+    if(!sent){
+      const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+      await modal("Datei gespeichert","Das Teilen-Menü ist hier nicht verfügbar. Die Datei <b>"+esc(name)+"</b> liegt im Ordner <b>Downloads</b>. Lade sie von dort in den OneDrive-Ordner <b>Handy-Eingaben</b> hoch.",[["Weiter","ok"]]);
+    }
+    const r=await modal("In OneDrive gespeichert?","Wurde die Datei im Ordner <b>Handy-Eingaben</b> in OneDrive abgelegt? Dann werden die gesendeten Einträge vom Handy gelöscht.",
+      [["Ja, vom Handy löschen","y","gold"],["Nein, behalten","n","ghost"]]);
+    if(r==="y"){entries=[];await saveEntries();renderList();toast("Eingaben gelöscht")}
+  }catch(e){await modal("Fehler","Die Datei konnte nicht erstellt werden:<br>"+esc(e.message||e),[["OK","ok"]])}
+  renderList();
+}
+$("btnSend").onclick=send;
+
+/* ---------- Menü ---------- */
+$("btnMenu").onclick=async()=>{
+  const r=await modal("Menü",`<p class="hint" style="margin-top:0">Version ${VERSION}</p>`,[["Passwort ändern","pw"],["Passwort-Merken ein/aus","remember"],["Sperren","lock"],["Alle Eingaben löschen","wipe","red"],["Schließen","x","ghost"]]);
+  if(r==="pw")changePw();else if(r==="remember"){const on=!localStorage.getItem(LS.pw);if(on)localStorage.setItem(LS.pw,sessionPw);else localStorage.removeItem(LS.pw);toast(on?"Passwort wird gemerkt":"Passwort wird nicht gemerkt")}
+  else if(r==="lock"){localStorage.removeItem(LS.pw);sessionPw=sessionKey=null;entries=[];clearForm();showUnlock()}
+  else if(r==="wipe"){const a=await modal("Alles löschen?","Alle noch nicht gesendeten Einträge werden vom Handy gelöscht.",[["Alles löschen","y","red"],["Abbrechen","n","ghost"]]);if(a==="y"){entries=[];await saveEntries();clearForm();renderList()}}
+};
+async function changePw(){
+  $("modal").classList.remove("show");
+  const p1=prompt("Neues Handy-Passwort (muss dem Passwort im Tool entsprechen):");if(!p1)return;
+  if(p1.length<6){alert("Mindestens 6 Zeichen.");return}
+  const p2=prompt("Passwort wiederholen:");if(p1!==p2){alert("Die Eingaben sind nicht gleich.");return}
+  const remember=!!localStorage.getItem(LS.pw);await setupPassword(p1,remember);await saveEntries();toast("Passwort geändert");
+}
+
+/* ---------- Start ---------- */
+let lockMode="setup";
+function showUnlock(){
+  lockMode=getCfg()?"unlock":"setup";
+  $("lockTitle").textContent=lockMode==="setup"?"Einrichten":"Entsperren";
+  $("lockText").textContent=lockMode==="setup"
+    ?"Lege das Handy-Passwort fest. Es muss genau dem Handy-Passwort im Buchungstool entsprechen (Einstellungen). Damit werden die gesendeten Dateien verschlüsselt."
+    :"Bitte das Handy-Passwort eingeben.";
+  $("pw2wrap").classList.toggle("hidden",lockMode!=="setup");$("btnLock").textContent=lockMode==="setup"?"Einrichten":"Entsperren";
+  $("pw1").value=$("pw2").value="";$("lockErr").textContent="";show("viewLock");
+}
+$("showpw").onchange=()=>{const t=$("showpw").checked?"text":"password";$("pw1").type=t;$("pw2").type=t};
+$("btnLock").onclick=async()=>{
+  const p1=$("pw1").value;$("lockErr").textContent="";
+  if(p1.length<6){$("lockErr").textContent="Mindestens 6 Zeichen.";return}
+  $("btnLock").disabled=true;
+  try{
+    if(lockMode==="setup"){
+      if(p1!==$("pw2").value){$("lockErr").textContent="Die beiden Eingaben sind nicht gleich.";return}
+      await setupPassword(p1,$("rememberpw").checked);entries=[];await saveEntries();enterMain();
+    }else{
+      if(await unlock(p1)){if($("rememberpw").checked)localStorage.setItem(LS.pw,p1);enterMain()}else $("lockErr").textContent="Falsches Passwort."
+    }
+  }finally{$("btnLock").disabled=false}
+};
+["pw1","pw2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLock").click()}));
+function enterMain(){show("viewMain");clearForm();renderList()}
+(async function init(){
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(!window.crypto||!crypto.subtle){document.body.innerHTML='<main><div class="card"><h2>Nicht möglich</h2>Dieser Browser unterstützt die Verschlüsselung nicht. Bitte Chrome oder Samsung Internet verwenden und die Seite über https öffnen.</div></main>';return}
+  const cfg=getCfg(),saved=localStorage.getItem(LS.pw);
+  if(cfg&&saved&&await unlock(saved)){enterMain();return}
+  showUnlock();
+})();
+</script>
+</body>
+</html>
