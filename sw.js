@@ -1,6 +1,6 @@
 // Service Worker: legt die App-Dateien im Cache ab, damit sie auch ohne Netz startet.
 // Bei einer neuen App-Version CACHE hochzählen (v1 -> v2), dann laden die Handys die neuen Dateien.
-const CACHE = "fewo-handy-v7";
+const CACHE = "fewo-handy-v8";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -140,7 +140,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.6";
+const VERSION = "1.7";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -214,8 +214,8 @@ function markTiles(){document.querySelectorAll(".tile[data-w]").forEach(t=>t.cla
 function markChips(){document.querySelectorAll("#anrede .chip").forEach(c=>c.classList.toggle("on",c.dataset.a===anrede&&(anrede!==""||c.dataset.a==="")))}
 $("pMinus").onclick=()=>{$("pers").value=Math.max(1,(+$("pers").value||1)-1)};
 $("pPlus").onclick=()=>{$("pers").value=Math.min(30,(+$("pers").value||0)+1)};
-function nights(){const a=$("an").value,b=$("ab").value;$("an").classList.toggle("leer",!a);$("ab").classList.toggle("leer",!b);if(a&&b){const n=Math.round((new Date(b)-new Date(a))/864e5);$("naechte").textContent=n>0?n+" Nächte":""}else $("naechte").textContent=""}
-$("an").onchange=()=>{ if($("an").value&&(!$("ab").value||$("ab").value<=$("an").value)){const d=new Date($("an").value);d.setDate(d.getDate()+7);$("ab").value=d.toISOString().slice(0,10)} nights()};
+function nights(){const a=$("an").value,b=$("ab").value;$("an").classList.toggle("leer",!a);$("ab").classList.toggle("leer",!b);if(a&&b){const n=Math.round((new Date(b)-new Date(a))/864e5);$("naechte").textContent=n>0?n+(n===1?" Nacht":" Nächte"):""}else $("naechte").textContent=""}
+$("an").onchange=()=>{ if($("an").value&&(!$("ab").value||$("ab").value<=$("an").value)){const d=new Date($("an").value);d.setUTCDate(d.getUTCDate()+7);$("ab").value=d.toISOString().slice(0,10)} nights()};
 $("ab").onchange=nights;
 
 function clearForm(){wohnung="";anrede="";art="anfrage";editId=null;["an","ab","vn","nn","str","plz","ort","tel","mail","note"].forEach(i=>$(i).value="");$("pers").value=2;
