@@ -79,7 +79,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 <!-- Hauptansicht -->
 <section id="viewMain" class="hidden">
   <div class="card">
-    <h2 id="formTitle">Neue Buchung</h2>
+    <h2 id="formTitle">Neuer Eintrag</h2>
+    <label>Was ist es?</label>
+    <div class="tiles" id="art"><button type="button" class="tile" data-art="buchung">Buchung<br><small>zugesagt</small></button><button type="button" class="tile" data-art="anfrage">Anfrage<br><small>noch offen</small></button></div>
     <label>Wohnung</label>
     <div class="tiles"><button type="button" class="tile" data-w="Christal 1">Christal 1</button><button type="button" class="tile" data-w="Christal 2">Christal 2</button></div>
 
@@ -135,7 +137,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.2";
+const VERSION = "1.3";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -200,10 +202,12 @@ function modal(title,html,buttons){
 const esc=(s)=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(iso)=>iso?iso.split("-").reverse().join("."):"";
 
-let wohnung="",anrede="";
-document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{wohnung=t.dataset.w;markTiles()});
+let wohnung="",anrede="",art="";
+document.querySelectorAll(".tile[data-w]").forEach(t=>t.onclick=()=>{wohnung=t.dataset.w;markTiles()});
+document.querySelectorAll("#art .tile").forEach(t=>t.onclick=()=>{art=t.dataset.art;markTiles()});
 document.querySelectorAll("#anrede .chip").forEach(c=>c.onclick=()=>{anrede=c.dataset.a;markChips()});
-function markTiles(){document.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t.dataset.w===wohnung))}
+function markTiles(){document.querySelectorAll(".tile[data-w]").forEach(t=>t.classList.toggle("on",t.dataset.w===wohnung));
+  document.querySelectorAll("#art .tile").forEach(t=>t.classList.toggle("on",t.dataset.art===art))}
 function markChips(){document.querySelectorAll("#anrede .chip").forEach(c=>c.classList.toggle("on",c.dataset.a===anrede&&(anrede!==""||c.dataset.a==="")))}
 $("pMinus").onclick=()=>{$("pers").value=Math.max(1,(+$("pers").value||1)-1)};
 $("pPlus").onclick=()=>{$("pers").value=Math.min(30,(+$("pers").value||0)+1)};
@@ -211,11 +215,12 @@ function nights(){const a=$("an").value,b=$("ab").value;if(a&&b){const n=Math.ro
 $("an").onchange=()=>{ if($("an").value&&(!$("ab").value||$("ab").value<=$("an").value)){const d=new Date($("an").value);d.setDate(d.getDate()+7);$("ab").value=d.toISOString().slice(0,10)} nights()};
 $("ab").onchange=nights;
 
-function clearForm(){wohnung="";anrede="";editId=null;["an","ab","vn","nn","str","plz","ort","tel","mail","note"].forEach(i=>$(i).value="");$("pers").value=2;
-  markTiles();markChips();nights();$("formErr").textContent="";$("formTitle").textContent="Neue Buchung";$("btnSave").textContent="Speichern";$("btnCancelEdit").classList.add("hidden")}
-function formData(){return {wohnung,anrede,an:$("an").value,ab:$("ab").value,personen:+$("pers").value||0,vorname:$("vn").value.trim(),nachname:$("nn").value.trim(),
+function clearForm(){wohnung="";anrede="";art="";editId=null;["an","ab","vn","nn","str","plz","ort","tel","mail","note"].forEach(i=>$(i).value="");$("pers").value=2;
+  markTiles();markChips();nights();$("formErr").textContent="";$("formTitle").textContent="Neuer Eintrag";$("btnSave").textContent="Speichern";$("btnCancelEdit").classList.add("hidden")}
+function formData(){return {art,wohnung,anrede,an:$("an").value,ab:$("ab").value,personen:+$("pers").value||0,vorname:$("vn").value.trim(),nachname:$("nn").value.trim(),
   strasse:$("str").value.trim(),plz:$("plz").value.trim(),ort:$("ort").value.trim(),tel:$("tel").value.trim(),email:$("mail").value.trim(),notiz:$("note").value.trim()}}
 function validate(d){
+  if(!d.art)return "Bitte wählen: Buchung oder Anfrage.";
   if(!d.wohnung)return "Bitte eine Wohnung wählen.";
   if(!d.an||!d.ab)return "Bitte Anreise und Abreise wählen.";
   if(d.ab<=d.an)return "Die Abreise muss nach der Anreise liegen.";
@@ -242,7 +247,7 @@ function renderList(){
   entries.forEach(e=>{
     const n=Math.round((new Date(e.ab)-new Date(e.an))/864e5);
     const div=document.createElement("div");div.className="item";
-    div.innerHTML=`<b>${esc(e.nachname)}${e.vorname?", "+esc(e.vorname):""}</b><small>${esc(e.wohnung)} · ${fmt(e.an)} – ${fmt(e.ab)} (${n} N.) · ${e.personen} Pers.</small>`+
+    div.innerHTML=`<b>${esc(e.nachname)}${e.vorname?", "+esc(e.vorname):""}</b><small>${e.art==="buchung"?"Buchung":"Anfrage"} · ${esc(e.wohnung)} · ${fmt(e.an)} – ${fmt(e.ab)} (${n} N.) · ${e.personen} Pers.</small>`+
       `<small>${esc([e.strasse,[e.plz,e.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")||"keine Anschrift")}</small>`+
       `<div class="acts"><button data-act="edit">Bearbeiten</button><button data-act="del" class="del">Löschen</button></div>`;
     div.querySelector('[data-act="edit"]').onclick=()=>edit(e.id);
@@ -255,7 +260,7 @@ function renderList(){
   $("btnSend").textContent=entries.length?`${entries.length} ${entries.length===1?"Eintrag":"Einträge"} an OneDrive senden`:"An OneDrive senden";
 }
 function edit(id){
-  const e=entries.find(x=>x.id===id);if(!e)return;editId=id;wohnung=e.wohnung;anrede=e.anrede||"";
+  const e=entries.find(x=>x.id===id);if(!e)return;editId=id;wohnung=e.wohnung;art=e.art||"";anrede=e.anrede||"";
   $("an").value=e.an;$("ab").value=e.ab;$("pers").value=e.personen;$("vn").value=e.vorname;$("nn").value=e.nachname;$("str").value=e.strasse;$("plz").value=e.plz;$("ort").value=e.ort;
   $("tel").value=e.tel;$("mail").value=e.email;$("note").value=e.notiz;markTiles();markChips();nights();
   $("formTitle").textContent="Eintrag bearbeiten";$("btnSave").textContent="Änderung speichern";$("btnCancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
