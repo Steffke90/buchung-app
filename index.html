@@ -140,7 +140,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.5";
+const VERSION = "1.6";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -348,7 +348,7 @@ $("btnForgot").onclick=async()=>{
 ["pw1","pw2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLock").click()}));
 function enterMain(){show("viewMain");clearForm();renderList()}
 (async function init(){
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
   if(!window.crypto||!crypto.subtle){document.body.innerHTML='<main><div class="card"><h2>Nicht möglich</h2>Dieser Browser unterstützt die Verschlüsselung nicht. Bitte Chrome oder Samsung Internet verwenden und die Seite über https öffnen.</div></main>';return}
   const cfg=getCfg(),saved=localStorage.getItem(LS.pw);
   if(cfg&&saved&&await unlock(saved)){enterMain();return}
