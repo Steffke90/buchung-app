@@ -73,6 +73,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
     <label class="check"><input id="rememberpw" type="checkbox"> Auf diesem Handy merken (bequemer, weniger sicher)</label>
     <p id="lockErr" class="err"></p>
     <button id="btnLock" class="btn" style="margin-top:6px">Weiter</button>
+    <button id="btnForgot" class="btn ghost hidden" type="button" style="margin-top:10px">Passwort vergessen – neu einrichten</button>
   </div>
 </section>
 
@@ -137,7 +138,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.3";
+const VERSION = "1.4";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -319,7 +320,7 @@ function showUnlock(){
   $("lockText").textContent=lockMode==="setup"
     ?"Lege das Handy-Passwort fest. Es muss genau dem Handy-Passwort im Buchungstool entsprechen (Einstellungen). Damit werden die gesendeten Dateien verschlüsselt."
     :"Bitte das Handy-Passwort eingeben.";
-  $("pw2wrap").classList.toggle("hidden",lockMode!=="setup");$("btnLock").textContent=lockMode==="setup"?"Einrichten":"Entsperren";
+  $("pw2wrap").classList.toggle("hidden",lockMode!=="setup");$("btnForgot").classList.toggle("hidden",lockMode==="setup");$("btnLock").textContent=lockMode==="setup"?"Einrichten":"Entsperren";
   $("pw1").value=$("pw2").value="";$("lockErr").textContent="";show("viewLock");
 }
 $("showpw").onchange=()=>{const t=$("showpw").checked?"text":"password";$("pw1").type=t;$("pw2").type=t};
@@ -332,9 +333,15 @@ $("btnLock").onclick=async()=>{
       if(p1!==$("pw2").value){$("lockErr").textContent="Die beiden Eingaben sind nicht gleich.";return}
       await setupPassword(p1,$("rememberpw").checked);entries=[];await saveEntries();enterMain();
     }else{
-      if(await unlock(p1)){if($("rememberpw").checked)localStorage.setItem(LS.pw,p1);enterMain()}else $("lockErr").textContent="Falsches Passwort."
+      if(await unlock(p1)){if($("rememberpw").checked)localStorage.setItem(LS.pw,p1);enterMain()}else $("lockErr").textContent="Falsches Passwort. Wurde es im Buchungstool geändert? Dann gilt hier noch das alte."
     }
   }finally{$("btnLock").disabled=false}
+};
+/* Passwort vergessen: Einträge sind ohne das alte Passwort nicht lesbar, deshalb wird alles auf diesem Handy gelöscht */
+$("btnForgot").onclick=async()=>{
+  const r=await modal("Neu einrichten?","Noch nicht gesendete Einträge auf diesem Handy werden <b>gelöscht</b>. Bereits gesendete Einträge bleiben erhalten.<br><br>Danach legst du das Handy-Passwort neu fest, genau wie im Buchungstool.",[["Löschen und neu einrichten","y","red"],["Abbrechen","n","ghost"]]);
+  if(r!=="y")return;
+  Object.values(LS).forEach(k=>localStorage.removeItem(k));sessionPw=sessionKey=null;entries=[];$("rememberpw").checked=false;showUnlock();
 };
 ["pw1","pw2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLock").click()}));
 function enterMain(){show("viewMain");clearForm();renderList()}
