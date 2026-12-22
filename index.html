@@ -26,6 +26,8 @@ input,select,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border
 textarea{min-height:70px;resize:vertical}
 input[type=date]{display:block;min-width:0;max-width:100%;height:50px;-webkit-appearance:none;appearance:none;text-align:left}   /* iPhone: Datumsfelder sonst zu breit und höher als die anderen */
 input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+.dat{position:relative}.dat span{display:none;position:absolute;left:13px;top:0;line-height:50px;color:#A3A9AE;pointer-events:none}   /* leeres Datumsfeld: Hinweis, weil das iPhone nichts anzeigt */
+.dat input.leer:not(:focus){color:transparent}.dat input.leer:not(:focus)+span{display:block}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:var(--teal)}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row .narrow{flex:0 0 96px}
 .tiles{display:flex;gap:10px}
@@ -82,13 +84,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
   <div class="card">
     <h2 id="formTitle">Neuer Eintrag</h2>
     <label>Was ist es?</label>
-    <div class="tiles" id="art"><button type="button" class="tile" data-art="buchung">Buchung<br><small>zugesagt</small></button><button type="button" class="tile" data-art="anfrage">Anfrage<br><small>noch offen</small></button></div>
+    <div class="tiles" id="art"><button type="button" class="tile" data-art="anfrage">Anfrage<br><small>noch offen</small></button><button type="button" class="tile" data-art="buchung">Buchung<br><small>zugesagt</small></button></div>
     <label>Wohnung</label>
     <div class="tiles"><button type="button" class="tile" data-w="Christal 1">Christal 1</button><button type="button" class="tile" data-w="Christal 2">Christal 2</button></div>
 
     <div class="row">
-      <div><label for="an">Anreise</label><input id="an" type="date"></div>
-      <div><label for="ab">Abreise</label><input id="ab" type="date"></div>
+      <div><label for="an">Anreise</label><div class="dat"><input id="an" type="date" class="leer"><span>Datum wählen</span></div></div>
+      <div><label for="ab">Abreise</label><div class="dat"><input id="ab" type="date" class="leer"><span>Datum wählen</span></div></div>
     </div>
 
     <label>Personen</label>
@@ -105,7 +107,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
     <input id="str" autocomplete="off" autocapitalize="words">
     <div class="row">
       <div class="narrow"><label for="plz">PLZ</label><input id="plz" inputmode="numeric" autocomplete="off"></div>
-      <div><label for="ort">Ort</label><input id="ort" autocomplete="off" autocapitalize="words" placeholder="mit Land, wenn nicht Deutschland"></div>
+      <div><label for="ort">Ort</label><input id="ort" autocomplete="off" autocapitalize="words" placeholder="ggf. mit Land"></div>
     </div>
 
     <div class="row">
@@ -138,7 +140,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.4";
+const VERSION = "1.5";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -203,7 +205,7 @@ function modal(title,html,buttons){
 const esc=(s)=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(iso)=>iso?iso.split("-").reverse().join("."):"";
 
-let wohnung="",anrede="",art="";
+let wohnung="",anrede="",art="anfrage";   // Anfrage ist immer vorausgewählt
 document.querySelectorAll(".tile[data-w]").forEach(t=>t.onclick=()=>{wohnung=t.dataset.w;markTiles()});
 document.querySelectorAll("#art .tile").forEach(t=>t.onclick=()=>{art=t.dataset.art;markTiles()});
 document.querySelectorAll("#anrede .chip").forEach(c=>c.onclick=()=>{anrede=c.dataset.a;markChips()});
@@ -212,11 +214,11 @@ function markTiles(){document.querySelectorAll(".tile[data-w]").forEach(t=>t.cla
 function markChips(){document.querySelectorAll("#anrede .chip").forEach(c=>c.classList.toggle("on",c.dataset.a===anrede&&(anrede!==""||c.dataset.a==="")))}
 $("pMinus").onclick=()=>{$("pers").value=Math.max(1,(+$("pers").value||1)-1)};
 $("pPlus").onclick=()=>{$("pers").value=Math.min(30,(+$("pers").value||0)+1)};
-function nights(){const a=$("an").value,b=$("ab").value;if(a&&b){const n=Math.round((new Date(b)-new Date(a))/864e5);$("naechte").textContent=n>0?n+" Nächte":""}else $("naechte").textContent=""}
+function nights(){const a=$("an").value,b=$("ab").value;$("an").classList.toggle("leer",!a);$("ab").classList.toggle("leer",!b);if(a&&b){const n=Math.round((new Date(b)-new Date(a))/864e5);$("naechte").textContent=n>0?n+" Nächte":""}else $("naechte").textContent=""}
 $("an").onchange=()=>{ if($("an").value&&(!$("ab").value||$("ab").value<=$("an").value)){const d=new Date($("an").value);d.setDate(d.getDate()+7);$("ab").value=d.toISOString().slice(0,10)} nights()};
 $("ab").onchange=nights;
 
-function clearForm(){wohnung="";anrede="";art="";editId=null;["an","ab","vn","nn","str","plz","ort","tel","mail","note"].forEach(i=>$(i).value="");$("pers").value=2;
+function clearForm(){wohnung="";anrede="";art="anfrage";editId=null;["an","ab","vn","nn","str","plz","ort","tel","mail","note"].forEach(i=>$(i).value="");$("pers").value=2;
   markTiles();markChips();nights();$("formErr").textContent="";$("formTitle").textContent="Neuer Eintrag";$("btnSave").textContent="Speichern";$("btnCancelEdit").classList.add("hidden")}
 function formData(){return {art,wohnung,anrede,an:$("an").value,ab:$("ab").value,personen:+$("pers").value||0,vorname:$("vn").value.trim(),nachname:$("nn").value.trim(),
   strasse:$("str").value.trim(),plz:$("plz").value.trim(),ort:$("ort").value.trim(),tel:$("tel").value.trim(),email:$("mail").value.trim(),notiz:$("note").value.trim()}}
@@ -261,7 +263,7 @@ function renderList(){
   $("btnSend").textContent=entries.length?`${entries.length} ${entries.length===1?"Eintrag":"Einträge"} an OneDrive senden`:"An OneDrive senden";
 }
 function edit(id){
-  const e=entries.find(x=>x.id===id);if(!e)return;editId=id;wohnung=e.wohnung;art=e.art||"";anrede=e.anrede||"";
+  const e=entries.find(x=>x.id===id);if(!e)return;editId=id;wohnung=e.wohnung;art=e.art||"anfrage";anrede=e.anrede||"";
   $("an").value=e.an;$("ab").value=e.ab;$("pers").value=e.personen;$("vn").value=e.vorname;$("nn").value=e.nachname;$("str").value=e.strasse;$("plz").value=e.plz;$("ort").value=e.ort;
   $("tel").value=e.tel;$("mail").value=e.email;$("note").value=e.notiz;markTiles();markChips();nights();
   $("formTitle").textContent="Eintrag bearbeiten";$("btnSave").textContent="Änderung speichern";$("btnCancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
