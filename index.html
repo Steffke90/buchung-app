@@ -97,7 +97,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
     <div class="stepper"><button type="button" id="pMinus">−</button><input id="pers" type="number" inputmode="numeric" min="1" max="30" value="2"><button type="button" id="pPlus">+</button><span id="naechte" class="hint" style="margin:0"></span></div>
 
     <label>Anrede</label>
-    <div class="chips" id="anrede"><button type="button" class="chip" data-a="Frau">Frau</button><button type="button" class="chip" data-a="Herr">Herr</button><button type="button" class="chip" data-a="">ohne</button></div>
+    <div class="chips" id="anrede"><button type="button" class="chip" data-a="Frau">Frau</button><button type="button" class="chip" data-a="Herr">Herr</button><button type="button" class="chip" data-a="Familie">Familie</button><button type="button" class="chip" data-a="">ohne</button></div>
     <div class="row">
       <div><label for="vn">Vorname</label><input id="vn" autocomplete="off" autocapitalize="words"></div>
       <div><label for="nn">Nachname</label><input id="nn" autocomplete="off" autocapitalize="words"></div>
@@ -140,7 +140,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-col
 
 <script>
 "use strict";
-const VERSION = "1.7";
+const VERSION = "1.8";
 const MOBIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // iPadOS meldet sich als Mac
 const ITER = 200000;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -284,7 +284,7 @@ async function send(){
     const file=new File([JSON.stringify(env)],name,{type:"text/plain"});
     let sent=false;
     if(MOBIL&&navigator.canShare&&navigator.canShare({files:[file]})){   // am PC kein Teilen-Fenster (kann keinen OneDrive-Ordner wählen): Datei nach Downloads
-      try{await navigator.share({files:[file],title:"Buchungseingaben"});sent=true}
+      try{await navigator.share({files:[file]});   /* ohne title: das iPhone legte den Titel sonst als zweite Datei „Text.txt“ ab */ sent=true}
       catch(e){if(e&&e.name==="AbortError"){btn.disabled=false;return}}
     }
     if(!sent){
